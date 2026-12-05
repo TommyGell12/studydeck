@@ -5,6 +5,8 @@ const API_URL = import.meta.env.VITE_API_URL;
 export default function App() {
   const [cards, setCards] = useState([]);
   const [error, setError] = useState("");
+  const [index, setIndex] = useState(0);       // which card is showing
+const [flipped, setFlipped] = useState(false); // front or back
 
   useEffect(() => {
     fetch(`${API_URL}/api/cards?course=aws&limit=5`)
@@ -26,13 +28,22 @@ export default function App() {
     <main>
       <h1>StudyDeck</h1>
       {error && <p>{error}</p>}
-      {cards.map((card) => (
-        <div key={card.front}>
-          <h2>{card.topic}</h2>
-          <p>{card.front}</p>
-          <p>{card.back}</p>
-        </div>
-      ))}
+      {cards.length > 0 && (
+        <>
+          <button onClick={() => setFlipped((value) => !value)}>
+            <h2>{cards[index].topic}</h2>
+            <p>{flipped ? cards[index].back : cards[index].front}</p>
+          </button>
+          <button
+            onClick={() => {
+              setIndex((value) => (value + 1) % cards.length);
+              setFlipped(false);
+            }}
+          >
+            Next
+          </button>
+        </>
+      )}
     </main>
   );
 }
